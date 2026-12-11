@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảng tin theo dõi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2733;--mute:#66758a;--line:#d8dee6;--accent:#1f6f8b;--new:#d6402b;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#10161d;--panel:#18212b;--ink:#e6ecf2;--mute:#8a99ab;--line:#26323f;--accent:#5bb5d3;--new:#ff7b66}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Be Vietnam Pro",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px;display:grid;grid-template-columns:220px 1fr;gap:28px}
+aside{position:sticky;top:16px;align-self:start}
+h1{font-size:20px;margin:0 0 4px}
+.upd{color:var(--mute);font-size:13px;margin:0 0 18px}
+nav button{display:flex;justify-content:space-between;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;color:var(--ink);font:inherit;padding:8px 10px;cursor:pointer;border-radius:0 6px 6px 0}
+nav button:hover{background:var(--panel)}
+nav button[aria-pressed=true]{border-left-color:var(--accent);background:var(--panel);font-weight:700}
+nav .n{color:var(--mute);font-weight:400}
+input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;margin-bottom:18px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h2{font-size:13px;color:var(--mute);font-weight:500;margin:22px 0 8px}
+article{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-bottom:8px}
+article a{color:var(--ink);text-decoration:none;font-weight:500;font-size:16px}
+article a:hover{color:var(--accent);text-decoration:underline}
+.meta{color:var(--mute);font-size:13px;margin-top:2px}
+.tag{color:var(--accent)}
+.new{color:var(--new);font-weight:700;margin-right:6px;font-size:12px}
+.sum{margin:6px 0 0;color:var(--mute);font-size:14px}
+.empty{color:var(--mute);padding:40px 0}
+
+.tabs{display:flex;gap:6px;margin:0 0 16px}
+.tabs button,.btn{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer}
+.tabs button[aria-pressed=true],.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.badge{font-size:12px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);margin-left:6px;white-space:nowrap}
+.badge.ok{color:var(--accent);border-color:var(--accent)}
+.links{margin-top:6px;font-size:13px}.links a{font-size:13px;font-weight:400;color:var(--accent);margin-right:12px}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 14px;padding:12px 16px;background:var(--panel)}
+legend{font-weight:700;padding:0 6px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 3px}
+label.inl{display:inline-block;margin-right:16px;color:var(--ink)}
+textarea,fieldset input[type=text],fieldset input[type=password],fieldset input[type=number],select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+#msg{color:var(--mute);font-size:14px}
+@media (max-width:760px){.wrap{grid-template-columns:1fr}aside{position:static}nav{display:flex;gap:6px;overflow-x:auto}nav button{border:1px solid var(--line);border-radius:999px;white-space:nowrap;width:auto;gap:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside>
+    <h1>Bảng tin theo dõi</h1>
+    <p class="upd" id="upd">Đang tải…</p>
+    <input type="search" id="q" placeholder="Tìm trong tin đã lưu" aria-label="Tìm kiếm">
+    <nav id="nav" aria-label="Chủ đề"></nav>
+  </aside>
+  <main>
+    <div class="tabs"><button data-v="feed" aria-pressed="true">Tin đã tìm</button><button data-v="set" aria-pressed="false">Thiết lập tìm kiếm</button></div>
+    <div id="list"></div><div id="settings" hidden></div>
+  </main>
+</div>
+<script>
+let DATA=null,topic="Tất cả",term="";
+const $=s=>document.querySelector(s);
+let lastVisit=0;try{lastVisit=+localStorage.getItem("lastVisit")||0}catch(e){}
+const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function ago(iso){const m=Math.round((Date.now()-new Date(iso))/6e4);
+  if(m<1)return"vừa xong";if(m<60)return m+" phút trước";
+  const h=Math.round(m/60);if(h<24)return h+" giờ trước";return Math.round(h/24)+" ngày trước"}
+function day(iso){const d=new Date(iso),t=new Date(),y=new Date(Date.now()-864e5);
+  const same=(a,b)=>a.toDateString()===b.toDateString();
+  return same(d,t)?"Hôm nay":same(d,y)?"Hôm qua":d.toLocaleDateString("vi-VN",{weekday:"long",day:"numeric",month:"numeric"})}
+function render(){
+  const items=DATA.items.filter(i=>(topic==="Tất cả"||i.topic===topic)&&
+    (!term||(i.title+" "+i.summary+" "+i.source).toLowerCase().includes(term)));
+  $("#nav").innerHTML=["Tất cả",...DATA.topics].map(t=>{
+    const n=t==="Tất cả"?DATA.items.length:DATA.items.filter(i=>i.topic===t).length;
+    return `<button aria-pressed="${t===topic}" data-t="${esc(t)}"><span>${esc(t)}</span><span class="n">${n}</span></button>`}).join("");
+  if(!items.length){$("#list").innerHTML='<p class="empty">Chưa có tin phù hợp. Thử đổi chủ đề hoặc từ khóa.</p>';return}
+  let out="",cur="";
+  for(const i of items){const d=day(i.published);
+    if(d!==cur){out+=`<h2>${esc(d)}</h2>`;cur=d}
+    const isNew=lastVisit&&new Date(i.first_seen)>lastVisit;
+    out+=`<article><div>${isNew?'<span class="new">Mới</span>':""}<a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a></div>
+    <div class="meta"><span class="tag">${esc(i.topic)}</span> · ${esc(i.source)} · ${ago(i.published)}${i.trusted?'<span class="badge ok">nguồn uy tín</span>':""}${i.kind==="sns"?'<span class="badge">SNS</span>':""}${i.loc==="local"?'<span class="badge ok">gần Toyoake</span>':i.loc==="online"?'<span class="badge">online</span>':""}</div>
+    ${i.summary?`<p class="sum">${esc(i.summary)}</p>`:""}${i.price_check?priceLinks(i):""}</article>`}
+  $("#list").innerHTML=out}
+$("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b){topic=b.dataset.t;render()}});
+$("#q").addEventListener("input",e=>{term=e.target.value.trim().toLowerCase();render()});
+fetch("data/items.json?"+Date.now()).then(r=>r.json()).then(d=>{
+  DATA=d;$("#upd").textContent="Cập nhật "+ago(d.updated_at);render();
+  try{localStorage.setItem("lastVisit",Date.now())}catch(e){}
+}).catch(()=>{$("#upd").textContent="Chưa có dữ liệu. Hãy chạy workflow lần đầu."});
+
+function priceLinks(i){const k=encodeURIComponent(i.title.replace(/[【】\[\]()（）]/g," ").slice(0,30));
+  return `<div class="links">Kiểm tra giá bán lại (cần tự so sánh &gt;10%): <a target="_blank" rel="noopener" href="https://jp.mercari.com/search?keyword=${k}&status=sold_out">Mercari đã bán</a><a target="_blank" rel="noopener" href="https://auctions.yahoo.co.jp/closedsearch/closedsearch?p=${k}">Yahoo! Auction đã kết thúc</a></div>`}
+let CFG=null;const LS=k=>{try{return localStorage.getItem(k)||""}catch(e){return""}};
+const FIELDS=[["queries","Từ khóa tìm tin (mỗi dòng một cụm)"],["must_any","Bài phải chứa ít nhất 1 từ về sản phẩm"],["raffle_any","Bài phải chứa ít nhất 1 từ về bốc thăm/đăng ký"],["exclude","Loại bỏ nếu chứa"],["feeds","Link RSS riêng (tùy chọn)"],["sns_queries","Từ khóa SNS (Bluesky / X, cần khóa API)"],["mastodon","Mastodon: máy chủ/thẻ, ví dụ mstdn.jp/ポケカ"]];
+const L=v=>(v||[]).join("\n"),A=v=>v.split("\n").map(x=>x.trim()).filter(Boolean);
+function renderSet(){
+  if(!CFG){$("#settings").innerHTML='<p class="empty">Đang tải cấu hình…</p>';return}
+  const g=CFG.settings,gh=k=>esc(LS("gh_"+k));
+  const topics=CFG.topics.map((t,n)=>`<fieldset><legend>${esc(t.name||"Chủ đề mới")}</legend>
+   <label>Tên chủ đề</label><input type="text" data-i="${n}" data-k="name" value="${esc(t.name)}">
+   ${FIELDS.map(([k,l])=>`<label>${l}</label><textarea data-i="${n}" data-k="${k}" data-list="1">${esc(L(t[k]))}</textarea>`).join("")}
+   <div class="row"><label class="inl">Cập nhật mỗi <select data-i="${n}" data-k="interval_hours" data-num="1" style="width:auto">${[1,3,6,12,24].map(h=>`<option value="${h}" ${t.interval_hours==h?"selected":""}>${h} giờ</option>`).join("")}</select></label>
+   <label class="inl"><input type="checkbox" data-i="${n}" data-k="enabled" ${t.enabled!==false?"checked":""}> Bật</label>
+   <label class="inl"><input type="checkbox" data-i="${n}" data-k="require_location" ${t.require_location?"checked":""}> Chỉ giữ tin gần khu vực hoặc online</label>
+   <label class="inl"><input type="checkbox" data-i="${n}" data-k="price_check" ${t.price_check?"checked":""}> Hiện link kiểm tra giá bán lại</label>
+   <button class="btn" data-del="${n}">Xóa chủ đề</button></div></fieldset>`).join("");
+  $("#settings").innerHTML=`${topics}<button class="btn" id="add">+ Thêm chủ đề</button>
+  <fieldset style="margin-top:14px"><legend>Cài đặt chung</legend>
+   <label>Từ chỉ khu vực gần bạn (豊明市 và lân cận)</label><textarea data-i="g" data-k="location_terms" data-list="1">${esc(L(g.location_terms))}</textarea>
+   <label>Từ chỉ bốc thăm online / toàn quốc</label><textarea data-i="g" data-k="online_terms" data-list="1">${esc(L(g.online_terms))}</textarea>
+   <label>Tên miền uy tín (được gắn nhãn)</label><textarea data-i="g" data-k="trusted_domains" data-list="1">${esc(L(g.trusted_domains))}</textarea>
+   <label>Giữ tin bao nhiêu ngày</label><input type="number" data-i="g" data-k="keep_days" data-num="1" value="${g.keep_days}">
+   <label>Chỉ lấy tin trong bao nhiêu ngày gần nhất</label><input type="number" data-i="g" data-k="recent_days" data-num="1" value="${g.recent_days}"></fieldset>
+  <fieldset><legend>Kết nối GitHub để lưu</legend>
+   <label>Tài khoản GitHub</label><input type="text" id="gh_owner" value="${gh("owner")||location.hostname.split(".")[0]}">
+   <label>Tên repo</label><input type="text" id="gh_repo" value="${gh("repo")||location.pathname.split("/")[1]||""}">
+   <label>Token (fine-grained, chỉ repo này, quyền Contents: Read and write)</label><input type="password" id="gh_token" value="${gh("token")}">
+   <p class="sum">Token chỉ lưu trong trình duyệt của bạn.</p></fieldset>
+  <div class="row"><button class="btn pri" id="save">Lưu và chạy ngay</button><span id="msg"></span></div>`}
+$("#settings").addEventListener("input",e=>{const el=e.target,i=el.dataset.i;if(i===undefined)return;
+  const o=i==="g"?CFG.settings:CFG.topics[i],k=el.dataset.k;
+  o[k]=el.type==="checkbox"?el.checked:el.dataset.list?A(el.value):el.dataset.num?+el.value:el.value});
+$("#settings").addEventListener("click",async e=>{const b=e.target;
+  if(b.id==="add"){CFG.topics.push({name:"Chủ đề mới",enabled:true,interval_hours:3,require_location:false,price_check:false,queries:[],must_any:[],raffle_any:[],exclude:[],feeds:[],sns_queries:[],mastodon:[]});renderSet()}
+  if(b.dataset.del!==undefined){if(confirm("Xóa chủ đề này?")){CFG.topics.splice(+b.dataset.del,1);renderSet()}}
+  if(b.id==="save"){const m=$("#msg"),v=k=>$("#gh_"+k).value.trim();
+    try{["owner","repo","token"].forEach(k=>localStorage.setItem("gh_"+k,v(k)))}catch(e){}
+    m.textContent="Đang lưu…";
+    try{const url=`https://api.github.com/repos/${v("owner")}/${v("repo")}/contents/docs/data/config.json`,
+      h={Authorization:"Bearer "+v("token"),Accept:"application/vnd.github+json"};
+      const cur=await fetch(url,{headers:h}).then(r=>{if(!r.ok)throw Error("Không đọc được repo ("+r.status+"). Kiểm tra tên repo/token.");return r.json()});
+      const r=await fetch(url,{method:"PUT",headers:h,body:JSON.stringify({message:"Cập nhật cấu hình từ dashboard",sha:cur.sha,
+        content:btoa(unescape(encodeURIComponent(JSON.stringify(CFG,null,1))))})});
+      if(!r.ok)throw Error("Lưu thất bại ("+r.status+"). Token cần quyền Contents: Read and write.");
+      m.textContent="Đã lưu. Workflow đang chạy; tải lại trang sau 1–2 phút để xem tin mới."}
+    catch(err){m.textContent=err.message}}});
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  const set=b.dataset.v==="set";$("#settings").hidden=!set;$("#list").hidden=set;if(set)renderSet()});
+fetch("data/config.json?"+Date.now()).then(r=>r.json()).then(c=>{CFG=c});
+</script>
+</body>
+</html>

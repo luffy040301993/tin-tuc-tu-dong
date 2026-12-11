@@ -1,0 +1,161 @@
+{
+ "settings": {
+  "language": "ja",
+  "region": "JP",
+  "keep_days": 14,
+  "max_per_query": 20,
+  "recent_days": 7,
+  "location_terms": [
+   "豊明",
+   "前後",
+   "中京競馬場",
+   "有松",
+   "鳴海",
+   "桜",
+   "神宮前",
+   "金山",
+   "名鉄名古屋",
+   "名駅",
+   "名古屋駅",
+   "栄",
+   "大須",
+   "ミッドランド",
+   "ゲートタワー",
+   "ポケモンセンターナゴヤ",
+   "名古屋",
+   "愛知",
+   "尾張",
+   "東海",
+   "日進",
+   "刈谷",
+   "大府",
+   "豊田",
+   "知立",
+   "みよし",
+   "東郷",
+   "長久手",
+   "緑区",
+   "南区",
+   "熱田"
+  ],
+  "online_terms": [
+   "オンライン",
+   "通販",
+   "ネット",
+   "WEB",
+   "公式",
+   "全国",
+   "ポケモンセンターオンライン",
+   "Amazon",
+   "楽天",
+   "ヨドバシ",
+   "ビックカメラ"
+  ],
+  "trusted_domains": [
+   "pokemon-card.com",
+   "pokemoncenter-online.com",
+   "onepiece-cardgame.com",
+   "yodobashi.com",
+   "biccamera.com",
+   "yamada-denki.jp",
+   "amazon.co.jp",
+   "rakuten.co.jp",
+   "7net.omni7.jp",
+   "joshin.co.jp",
+   "geo-online.co.jp",
+   "toysrus.co.jp",
+   "bandai.co.jp",
+   "famitsu.com",
+   "nikkei.com",
+   "nhk.or.jp"
+  ]
+ },
+ "topics": [
+  {
+   "name": "ポケカ・ワンピースカード 抽選",
+   "enabled": true,
+   "interval_hours": 1,
+   "require_location": true,
+   "price_check": false,
+   "queries": [
+    "ポケモンカード 抽選販売",
+    "ポケカ 抽選 愛知",
+    "ポケカ 抽選 名古屋",
+    "ワンピースカード 抽選販売",
+    "ワンピカード 抽選 愛知",
+    "ポケモンカード 予約 応募 受付",
+    "ポケカ 抽選 名駅",
+    "ポケカ 大須 抽選",
+    "ワンピースカード 抽選 名古屋",
+    "ポケモンセンターナゴヤ 抽選",
+    "ポケカ 抽選 栄 金山"
+   ],
+   "must_any": [
+    "ポケモンカード",
+    "ポケカ",
+    "ワンピースカード",
+    "ワンピカード",
+    "ONE PIECEカード",
+    "ONE PIECE カード"
+   ],
+   "raffle_any": [
+    "抽選",
+    "応募",
+    "当選",
+    "受付",
+    "予約"
+   ],
+   "exclude": [
+    "買取",
+    "高価買取"
+   ],
+   "feeds": [],
+   "sns_queries": [
+    "ポケカ 抽選 愛知",
+    "ポケカ 抽選 受付中",
+    "ワンピースカード 抽選 受付",
+    "ポケカ 抽選 名古屋",
+    "ポケカ 抽選 大須"
+   ],
+   "mastodon": [
+    "mstdn.jp/ポケカ",
+    "mstdn.jp/ワンピースカード"
+   ]
+  },
+  {
+   "name": "その他の限定品 抽選 (転売見込み)",
+   "enabled": true,
+   "interval_hours": 3,
+   "require_location": true,
+   "price_check": true,
+   "queries": [
+    "限定 抽選販売 愛知",
+    "抽選販売 コラボ 限定 名古屋",
+    "スニーカー 抽選 名古屋",
+    "フィギュア 限定 抽選販売",
+    "抽選販売 名駅 限定",
+    "抽選販売 大須 限定"
+   ],
+   "must_any": [
+    "限定",
+    "コラボ",
+    "スニーカー",
+    "フィギュア",
+    "ぬいぐるみ",
+    "ガンプラ",
+    "ブラインドボックス"
+   ],
+   "raffle_any": [
+    "抽選",
+    "応募",
+    "当選"
+   ],
+   "exclude": [
+    "買取"
+   ],
+   "feeds": [],
+   "sns_queries": [],
+   "mastodon": []
+  }
+ ]
+}
