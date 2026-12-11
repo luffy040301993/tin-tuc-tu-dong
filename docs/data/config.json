@@ -72,86 +72,46 @@
  },
  "topics": [
   {
-   "name": "ポケカ・ワンピースカード 抽選",
+   "name": "tin tức việt nam ngày 11 tháng 12 năm 2026",
    "enabled": true,
    "interval_hours": 1,
    "require_location": true,
    "price_check": false,
    "queries": [
-    "ポケモンカード 抽選販売",
-    "ポケカ 抽選 愛知",
-    "ポケカ 抽選 名古屋",
-    "ワンピースカード 抽選販売",
-    "ワンピカード 抽選 愛知",
-    "ポケモンカード 予約 応募 受付",
-    "ポケカ 抽選 名駅",
-    "ポケカ 大須 抽選",
-    "ワンピースカード 抽選 名古屋",
-    "ポケモンセンターナゴヤ 抽選",
-    "ポケカ 抽選 栄 金山"
+    "tin tức việt nam ngày 11 tháng 12 năm 2026"
    ],
    "must_any": [
-    "ポケモンカード",
-    "ポケカ",
-    "ワンピースカード",
-    "ワンピカード",
-    "ONE PIECEカード",
-    "ONE PIECE カード"
+    "tin tức việt nam ngày 11 tháng 12 năm 2026"
    ],
    "raffle_any": [
-    "抽選",
-    "応募",
-    "当選",
-    "受付",
-    "予約"
+    "tin tức việt nam ngày 11 tháng 12 năm 2026"
    ],
    "exclude": [
-    "買取",
-    "高価買取"
+    "tin tức việt nam ngày 11 tháng 12 năm 2026"
    ],
    "feeds": [],
    "sns_queries": [
-    "ポケカ 抽選 愛知",
-    "ポケカ 抽選 受付中",
-    "ワンピースカード 抽選 受付",
-    "ポケカ 抽選 名古屋",
-    "ポケカ 抽選 大須"
+    "tin tức việt nam ngày 11 tháng 12 năm 2026"
    ],
-   "mastodon": [
-    "mstdn.jp/ポケカ",
-    "mstdn.jp/ワンピースカード"
-   ]
+   "mastodon": []
   },
   {
-   "name": "その他の限定品 抽選 (転売見込み)",
+   "name": "tin tức việt nam ngày 11 tháng 12 năm 2026",
    "enabled": true,
    "interval_hours": 3,
    "require_location": true,
    "price_check": true,
    "queries": [
-    "限定 抽選販売 愛知",
-    "抽選販売 コラボ 限定 名古屋",
-    "スニーカー 抽選 名古屋",
-    "フィギュア 限定 抽選販売",
-    "抽選販売 名駅 限定",
-    "抽選販売 大須 限定"
+    "tin tức việt nam ngày 11 tháng 12 năm 2026"
    ],
    "must_any": [
-    "限定",
-    "コラボ",
-    "スニーカー",
-    "フィギュア",
-    "ぬいぐるみ",
-    "ガンプラ",
-    "ブラインドボックス"
+    "tin tức việt nam ngày 11 tháng 12 năm 2026"
    ],
    "raffle_any": [
-    "抽選",
-    "応募",
-    "当選"
+    "tin tức việt nam ngày 11 tháng 12 năm 2026"
    ],
    "exclude": [
-    "買取"
+    "tin tức việt nam ngày 11 tháng 12 năm 2026"
    ],
    "feeds": [],
    "sns_queries": [],
